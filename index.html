@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Guess Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0a0f2c 0%, #000814 100%);
+            font-family: Calibri, Candara, Segoe, sans-serif;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+            background-size: cover;
+        }
+
+        .login-container {
+            background-color: #0f1c3f;
+            padding: 60px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px #00ffff, 0 0 30px #0088ff;
+            max-width: 400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 2px solid #00ffff;
+        }
+
+        .login-container h1 {
+            color: #00ffff;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .login-container p {
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        .login-input {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            width: 100%;
+            background: #001122;
+            color: #e0e0e0;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: blue;
+            box-shadow: 0 0 5px rgba(0, 0, 255, 0.3);
+        }
+
+        .login-btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background-color: #00ffff;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+
+        .login-btn:active {
+            transform: scale(0.95);
+        }
+
+        .existing-players {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .existing-players h3 {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .player-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .player-btn {
+            padding: 10px;
+            font-size: 14px;
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            background-color: #001122;
+            color: #00ffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .player-btn:hover {
+            background-color: blue;
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-container {
+            background-color: #0f1c3f;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px #00ffff, 0 0 30px #0088ff;
+            max-width: 600px;
+            width: 100%;
+            border: 2px solid #00ffff;
+        }
+
+        .player-info {
+            background-color: #001122;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #00ffff;
+        }
+
+        .player-info-left {
+            text-align: left;
+        }
+
+        .player-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: blue;
+        }
+
+        .player-points {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        .player-streak {
+            font-size: 14px;
+            color: #00ffff;
+            margin-top: 3px;
+        }
+
+        .sign-out-btn {
+            padding: 8px 15px;
+            font-size: 14px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sign-out-btn:hover {
+            background-color: #da190b;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .clue-box {
+            background-color: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .clue-label {
+            color: #856404;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .clue-text {
+            color: #333;
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        .word-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #00ffff;
+            letter-spacing: 12px;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #001122;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .stat-item {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .input-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        input {
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 150px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: blue;
+            box-shadow: 0 0 5px rgba(0, 0, 255, 0.3);
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .guess-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .guess-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+
+        .guess-btn:active {
+            transform: scale(0.95);
+        }
+
+        .new-game-btn {
+            background-color: #2196F3;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .new-game-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .message {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 25px;
+        }
+
+        .message.correct {
+            color: #28a745;
+        }
+
+        .message.incorrect {
+            color: #dc3545;
+        }
+
+        .message.win {
+            color: #28a745;
+            font-size: 24px;
+        }
+
+        .message.lose {
+            color: #dc3545;
+            font-size: 24px;
+        }
+
+        .guessed-letters {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        /* techy additions */
+        .timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .console {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 10px;
+            height: 120px;
+            overflow-y: auto;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #00ffff; }
+            to { text-shadow: 0 0 20px #00ffff; }
+        }
+
+        .glow {
+            animation: glow 1s ease-in-out infinite alternate;
+        }
+
+        button {
+            position: relative;
+        }
+
+        button:after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            width: calc(100% + 4px);
+            height: calc(100% + 4px);
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        button:hover:after {
+            opacity: 1;
+        }
+
+        .guessed-label {
+            color: #666;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .letters {
+            color: #333;
+            margin-top: 5px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sign-in Screen -->
+    <div class="login-container" id="loginScreen">
+        <h1>🎯 Word Guess Game</h1>
+        <p>Sign in to play and earn points!</p>
+        <input type="text" class="login-input" id="playerNameInput" placeholder="Enter your name..." maxlength="20">
+        <button class="login-btn" onclick="signIn()">Sign In</button>
+        
+        <div class="existing-players" id="existingPlayersSection" style="display: none;">
+            <h3>Or continue as:</h3>
+            <div class="player-buttons" id="playerButtonsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-container hidden" id="gameScreen">
+        <div class="player-info">
+            <div class="player-info-left">
+                <div class="player-name" id="playerNameDisplay">Player</div>
+                <div class="player-points" id="playerPointsDisplay">Points: 0</div>
+                <div class="player-streak" id="playerStreakDisplay">Streak: 0</div>
+            </div>
+            <button class="sign-out-btn" onclick="signOut()">Sign Out</button>
+        </div>
+
+        <h1>🎯 Word Guess Game</h1>
+        <p class="subtitle">Guess the word using the clue!</p>
+
+        <div class="clue-box">
+            <div class="clue-label">CLUE:</div>
+            <div class="clue-text" id="clue">Loading...</div>
+        </div>
+
+        <div class="word-display" id="wordDisplay">_ _ _ _</div>
+
+        <div class="stats">
+            <div class="stat-item">
+                Attempts Left: <div class="stat-value" id="attempts">6</div>
+            </div>
+            <div class="stat-item">
+                Word Length: <div class="stat-value" id="wordLength">-</div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="guessInput" placeholder="Guess a letter..." maxlength="1">
+            <button class="guess-btn" onclick="guessLetter()">Guess</button>
+            <button class="guess-btn" onclick="useHint()" style="background:#ffa500;">Hint (-10 pts)</button>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="guessed-letters">
+            <div class="guessed-label">GUESSED LETTERS:</div>
+            <div class="letters" id="guessedLetters">None</div>
+        </div>
+
+        <div class="timer" id="timerDisplay">Time: 15s</div>
+        <button class="new-game-btn" onclick="newGame()">New Game</button>
+        <div class="console" id="consoleLog">System ready...</div>
+    </div>
+
+    <!-- sound effects -->
+    <audio id="sfxCorrect" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgLsAAAB3AQACABAAZGF0YRAAAAAA" preload="auto"></audio>
+    <audio id="sfxWrong" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgLsAAAB3AQACABAAZGF0YRAAAAAA" preload="auto"></audio>
+
+    <script>
+        const words = [
+            { word: 'JAVASCRIPT', clue: 'Programming language used in web browsers' },
+            { word: 'COMPUTER', clue: 'Electronic device for processing data' },
+            { word: 'MOUNTAIN', clue: 'Large natural elevation' },
+            { word: 'ELEPHANT', clue: 'Large gray animal with a trunk' },
+            { word: 'SUNSHINE', clue: 'Bright light from the sun' },
+            { word: 'KEYBOARD', clue: 'Device used to type on a computer' },
+            { word: 'CHOCOLATE', clue: 'Sweet brown treat made from cocoa' },
+            { word: 'BUTTERFLY', clue: 'Colorful insect with wings' },
+            { word: 'ADVENTURE', clue: 'An exciting journey or experience' },
+            { word: 'UNIVERSE', clue: 'All of space and everything in it' },
+            { word: 'OCEAN', clue: 'Large body of saltwater' },
+            { word: 'FOREST', clue: 'Dense area covered with trees' },
+            { word: 'DIAMOND', clue: 'Precious gemstone that sparkles' },
+            { word: 'THUNDER', clue: 'Sound that follows lightning' },
+            { word: 'VOLCANO', clue: 'Mountain that erupts with lava' },
+            { word: 'RAINBOW', clue: 'Colorful arc in the sky after rain' },
+            { word: 'PYRAMID', clue: 'Ancient Egyptian monument with triangular sides' },
+            { word: 'PENGUIN', clue: 'Black and white flightless bird' },
+            { word: 'DRAGON', clue: 'Mythical fire-breathing creature' },
+            { word: 'CASTLE', clue: 'Large fortified building' },
+            { word: 'PIRATE', clue: 'Sea robber who sails the oceans' },
+            { word: 'TREASURE', clue: 'Valuable items hidden for later' },
+            { word: 'TELESCOPE', clue: 'Device for viewing distant stars' },
+            { word: 'MICROSCOPE', clue: 'Device for viewing tiny things' },
+            { word: 'HOSPITAL', clue: 'Place where sick people receive care' },
+            { word: 'LIBRARY', clue: 'Building full of books' },
+            { word: 'MUSEUM', clue: 'Place where art and history are displayed' },
+            { word: 'AIRPORT', clue: 'Place where airplanes take off and land' },
+            { word: 'BRIDGE', clue: 'Structure that spans across water' },
+            { word: 'PALACE', clue: 'Royal residence' },
+            { word: 'TEMPLE', clue: 'Religious building for worship' },
+            { word: 'TUNNEL', clue: 'Passage through a mountain or under ground' },
+            { word: 'LIGHTHOUSE', clue: 'Tower that guides ships at sea' },
+            { word: 'FOUNTAIN', clue: 'Ornamental structure with flowing water' },
+            { word: 'GARDEN', clue: 'Area of land with plants and flowers' },
+            { word: 'WATERFALL', clue: 'Water flowing down a cliff' },
+            { word: 'GLACIER', clue: 'Large mass of ice on mountains' },
+            { word: 'AURORA', clue: 'Natural light display in polar skies' },
+            { word: 'COMET', clue: 'Icy object that orbits the sun' },
+            { word: 'METEOR', clue: 'Space rock that enters atmosphere' },
+            { word: 'ECLIPSE', clue: 'When one celestial body blocks another' },
+            { word: 'GALAXY', clue: 'System of billions of stars' },
+            { word: 'NEBULA', clue: 'Cloud of gas and dust in space' },
+            { word: 'PLANET', clue: 'Large celestial body orbiting a star' },
+            { word: 'ASTEROID', clue: 'Large rock in space' },
+            { word: 'QUICKSAND', clue: 'Sand that sinks objects into it' },
+            { word: 'TORNADO', clue: 'Violent spinning wind storm' },
+            { word: 'HURRICANE', clue: 'Large tropical storm' },
+            { word: 'BLIZZARD', clue: 'Severe snowstorm' },
+            { word: 'AVALANCHE', clue: 'Sudden fall of snow down a mountain' },
+            { word: 'EARTHQUAKE', clue: 'Shaking of the Earths ground' },
+            { word: 'TSUNAMI', clue: 'Giant ocean wave caused by earthquake' },
+            { word: 'DESERT', clue: 'Dry sandy place with little rain' },
+            { word: 'OASIS', clue: 'Green spot in the desert with water' },
+            { word: 'CANYON', clue: 'Deep valley with steep sides' },
+            { word: 'CAVE', clue: 'Underground chamber' },
+            { word: 'ISLAND', clue: 'Land surrounded by water' },
+            { word: 'LAGOON', clue: 'Shallow area of water' },
+            { word: 'SWAMP', clue: 'Wet marshy ground' },
+            { word: 'JUNGLE', clue: 'Dense tropical forest' },
+            { word: 'SAVANNA', clue: 'Flat grassland in Africa' },
+            { word: 'TUNDRA', clue: 'Cold barren landscape' },
+            { word: 'MEADOW', clue: 'Open grassy area' },
+            { word: 'VALLEY', clue: 'Low area between hills' },
+            { word: 'PLATEAU', clue: 'High flat area of land' },
+            { word: 'ATOLL', clue: 'Ring-shaped coral island' },
+            { word: 'FJORD', clue: 'Narrow inlet of sea' },
+            { word: 'DELTA', clue: 'Area where river meets ocean' },
+            { word: 'ESTUARY', clue: 'Where river mixes with ocean' },
+            { word: 'STRAIT', clue: 'Narrow passage between two lands' },
+            { word: 'ARCHIPELAGO', clue: 'Group of islands' },
+            { word: 'PENINSULA', clue: 'Land surrounded by water on three sides' },
+            { word: 'ISTHMUS', clue: 'Narrow strip of land joining two larger areas' },
+            { word: 'GEYSER', clue: 'Hot spring that erupts steam' },
+            { word: 'STALACTITE', clue: 'Rock formation hanging from cave ceiling' },
+            { word: 'STALAGMITE', clue: 'Rock formation rising from cave floor' },
+            { word: 'CORAL', clue: 'Organism that forms reef structures' },
+            { word: 'BARNACLE', clue: 'Sea creature that clings to rocks' },
+            { word: 'KELP', clue: 'Giant seaweed' },
+            { word: 'PLANKTON', clue: 'Tiny organisms in water' },
+            { word: 'PHYTOPLANKTON', clue: 'Plant-like plankton' },
+            { word: 'ZOOPLANKTON', clue: 'Animal-like plankton' },
+            { word: 'ECOSYSTEM', clue: 'Community of organisms in an environment' },
+            { word: 'HABITAT', clue: 'Home environment of an organism' },
+            { word: 'PREDATOR', clue: 'Animal that hunts other animals' },
+            { word: 'PREY', clue: 'Animal hunted by predators' },
+            { word: 'SCAVENGER', clue: 'Animal that eats dead remains' },
+            { word: 'OMNIVORE', clue: 'Animal that eats both plants and meat' },
+            { word: 'HERBIVORE', clue: 'Animal that eats only plants' },
+            { word: 'CARNIVORE', clue: 'Animal that eats only meat' },
+            { word: 'NOCTURNAL', clue: 'Active during the night' },
+            { word: 'DIURNAL', clue: 'Active during the day' },
+            { word: 'HIBERNATION', clue: 'Deep sleep during winter' },
+            { word: 'MIGRATION', clue: 'Movement of animals to new location' },
+            { word: 'METAMORPHOSIS', clue: 'Complete transformation of organism' },
+            { word: 'PHOTOSYNTHESIS', clue: 'Process plants use to make food from sunlight' },
+            { word: 'EVOLUTION', clue: 'Process of species change over time' }
+        ];
+
+        // Global game state
+        let currentPlayer = null;
+        let currentGame = {};
+        let maxAttempts = 6;
+        let attempts = maxAttempts;
+        let guessedLetters = [];
+        let gameOver = false;
+        let pointsEarnedThisRound = 0;
+        let allPlayers = {};
+        let streak = 0; // consecutive correct guesses
+
+        // utility: console log area
+        function logConsole(msg) {
+            const el = document.getElementById('consoleLog');
+            const time = new Date().toLocaleTimeString();
+            el.textContent += `[${time}] ${msg}\n`;
+            el.scrollTop = el.scrollHeight;
+        }
+
+        // simple beep using Web Audio API
+        function beep(freq, duration) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.frequency.value = freq;
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start();
+            setTimeout(() => { o.stop(); ctx.close(); }, duration);
+        }
+
+        // timer logic
+        let guessTimer = null;
+        let timeLeft = 15;
+        function startTimer() {
+            clearInterval(guessTimer);
+            timeLeft = 15;
+            document.getElementById('timerDisplay').textContent = `Time: ${timeLeft}s`;
+            guessTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timerDisplay').textContent = `Time: ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(guessTimer);
+                    logConsole('Time up! penalised one attempt.');
+                    attempts--;
+                    showMessage('⌛ Time out! -1 attempt', 'incorrect');
+                    if (attempts === 0) endGame(false);
+                }
+            }, 1000);
+        }
+
+        // Load players from localStorage
+        function loadPlayers() {
+            const saved = localStorage.getItem('wordGamePlayers');
+            if (saved) {
+                allPlayers = JSON.parse(saved);
+            }
+            updateExistingPlayers();
+        }
+
+        // Save players to localStorage
+        function savePlayers() {
+            localStorage.setItem('wordGamePlayers', JSON.stringify(allPlayers));
+        }
+
+        // Update existing players list
+        function updateExistingPlayers() {
+            const playerNames = Object.keys(allPlayers);
+            const existingSection = document.getElementById('existingPlayersSection');
+            const container = document.getElementById('playerButtonsContainer');
+
+            if (playerNames.length > 0) {
+                existingSection.style.display = 'block';
+                container.innerHTML = '';
+                playerNames.forEach(name => {
+                    const btn = document.createElement('button');
+                    btn.className = 'player-btn';
+                    btn.textContent = `${name} (${allPlayers[name].points} pts)`;
+                    btn.onclick = () => selectPlayer(name);
+                    container.appendChild(btn);
+                });
+            }
+        }
+
+        // Sign in new player
+        function signIn() {
+            const nameInput = document.getElementById('playerNameInput');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                alert('Please enter your name!');
+                return;
+            }
+
+            if (!allPlayers[name]) {
+                allPlayers[name] = { points: 0, gamesPlayed: 0 };
+                savePlayers();
+            }
+
+            selectPlayer(name);
+        }
+
+        // Select a player
+        function selectPlayer(name) {
+            currentPlayer = name;
+            streak = 0;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            updatePlayerDisplay();
+            logConsole(`Player ${name} signed in.`);
+            initGame();
+        }
+
+        // Update player display
+        function updatePlayerDisplay() {
+            document.getElementById('playerNameDisplay').textContent = currentPlayer;
+            document.getElementById('playerPointsDisplay').textContent = 
+                `Points: ${allPlayers[currentPlayer].points}`;
+            document.getElementById('playerStreakDisplay').textContent = `Streak: ${streak}`;
+        }
+
+        // Add points to player
+        function addPoints(amount) {
+            allPlayers[currentPlayer].points += amount;
+            pointsEarnedThisRound += amount;
+            savePlayers();
+            updatePlayerDisplay();
+        }
+
+        // Sign out
+        function signOut() {
+            currentPlayer = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('playerNameInput').value = '';
+            loadPlayers();
+        }
+
+        // Initialize game
+        function initGame() {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            currentGame = { ...words[randomIndex] };
+            attempts = maxAttempts;
+            guessedLetters = [];
+            gameOver = false;
+            pointsEarnedThisRound = 0;
+            document.getElementById('message').textContent = '';
+            document.getElementById('message').className = 'message';
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessInput').disabled = false;
+            updateDisplay();
+            startTimer();
+            beep(440, 200);
+            logConsole('New word selected: ' + currentGame.word.replace(/./g,'*'));
+        }
+
+        // Update display
+        function updateDisplay() {
+            let display = currentGame.word
+                .split('')
+                .map(letter => guessedLetters.includes(letter) ? letter : '_')
+                .join(' ');
+            document.getElementById('wordDisplay').textContent = display;
+            document.getElementById('wordLength').textContent = currentGame.word.length;
+            document.getElementById('clue').textContent = currentGame.clue;
+            document.getElementById('attempts').textContent = attempts;
+            document.getElementById('guessedLetters').textContent = 
+                guessedLetters.length > 0 ? guessedLetters.join(', ') : 'None';
+        }
+
+        // Hint feature
+        function useHint() {
+            if (!currentPlayer) return;
+            if (allPlayers[currentPlayer].points < 10) {
+                showMessage('Not enough points for hint!', 'incorrect');
+                return;
+            }
+            const hidden = currentGame.word.split('').filter(l => !guessedLetters.includes(l));
+            if (hidden.length === 0) return;
+            const pick = hidden[Math.floor(Math.random() * hidden.length)];
+            guessedLetters.push(pick);
+            addPoints(-10);
+            streak = 0;
+            showMessage(`🛈 Hint: ${pick}`, 'correct');
+            beep(660, 150);
+            logConsole(`Hint revealed letter ${pick} (streak reset)`);
+            updateDisplay();
+            checkWin();
+
+        }
+
+        // Guess letter
+        function guessLetter() {
+            const input = document.getElementById('guessInput');
+            const guess = input.value.toUpperCase();
+
+            if (!guess) {
+                showMessage('Please enter a letter!', 'incorrect');
+                return;
+            }
+
+            if (!/^[A-Z]$/.test(guess)) {
+                showMessage('Please enter a single letter!', 'incorrect');
+                input.value = '';
+                return;
+            }
+
+            if (guessedLetters.includes(guess)) {
+                showMessage('You already guessed this letter!', 'incorrect');
+                input.value = '';
+                return;
+            }
+
+            if (gameOver) {
+                showMessage('Game over! Start a new game.', 'incorrect');
+                return;
+            }
+
+            guessedLetters.push(guess);
+            input.value = '';
+            startTimer();
+
+            if (currentGame.word.includes(guess)) {
+                addPoints(5);
+                streak++;
+                showMessage('✓ Correct! +5 pts', 'correct');
+                beep(880, 100);
+                // briefly glow the word display
+                const wd = document.getElementById('wordDisplay');
+                wd.classList.add('glow');
+                setTimeout(() => wd.classList.remove('glow'), 800);
+                logConsole(`Correct guess: ${guess} (streak ${streak})`);
+                checkWin();
+            } else {
+                attempts--;
+                streak = 0;
+                showMessage('✗ Wrong! Letter not in word.', 'incorrect');
+                beep(220, 200);
+                logConsole(`Wrong guess: ${guess} (streak reset)`);
+                if (attempts === 0) {
+                    endGame(false);
+                }
+            }
+
+            updateDisplay();
+        }
+
+        // Check for win
+        function checkWin() {
+            const wordLetters = currentGame.word.split('');
+            if (wordLetters.every(letter => guessedLetters.includes(letter))) {
+                endGame(true);
+            }
+        }
+
+        // End game
+        function endGame(won) {
+            gameOver = true;
+            document.getElementById('guessInput').disabled = true;
+            if (won) {
+                const bonusPoints = Math.max(0, attempts * 10);
+                addPoints(bonusPoints);
+                allPlayers[currentPlayer].gamesPlayed += 1;
+                savePlayers();
+                showMessage(`🎉 You Won! +${bonusPoints} bonus pts! Total this round: +${pointsEarnedThisRound} pts`, 'win');
+            } else {
+                allPlayers[currentPlayer].gamesPlayed += 1;
+                savePlayers();
+                showMessage(`😢 Game Over! The word was: ${currentGame.word}. You earned ${pointsEarnedThisRound} pts`, 'lose');
+            }
+        }
+
+        // Show message
+        function showMessage(text, className) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + className;
+        }
+
+        // New game
+        function newGame() {
+            initGame();
+            beep(523, 150);
+            logConsole('Starting new round...');
+        }
+
+        // Handle Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter' && !document.getElementById('gameScreen').classList.contains('hidden')) {
+                    guessLetter();
+                } else if (event.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) {
+                    signIn();
+                }
+            });
+        });
+
+        // Initialize
+        loadPlayers();
+    </script>
+</body>
+</html>
